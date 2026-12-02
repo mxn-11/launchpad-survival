@@ -1,0 +1,254 @@
+{
+  "generated_at": "2026-12-02T05:08:41.406Z",
+  "network": "solana",
+  "source": {
+    "mode": "coingecko-pro (keyed, megafilter)",
+    "provider": "Coingecko API (Pro)",
+    "keyed": true
+  },
+  "thresholds_usd": [
+    1000,
+    10000,
+    50000
+  ],
+  "primary_threshold_usd": 10000,
+  "alive_definition": "A token is alive at a threshold if its current best pool (highest reserve_in_usd across the token's pools, page 1 of the token-pools endpoint) holds at least that much reserve.",
+  "cohorts": [
+    {
+      "id": "day30",
+      "label": "30-day cohort",
+      "target_age_days": 30,
+      "window_start": "2026-11-01T17:03:39.634Z",
+      "window_end": "2026-11-02T17:03:39.634Z"
+    },
+    {
+      "id": "day7",
+      "label": "7-day cohort",
+      "target_age_days": 7,
+      "window_start": "2026-11-24T17:03:39.634Z",
+      "window_end": "2026-11-25T17:03:39.634Z"
+    },
+    {
+      "id": "new",
+      "label": "New cohort (last 24h)",
+      "target_age_days": 0,
+      "window_start": "2026-12-01T05:03:39.634Z",
+      "window_end": "2026-12-02T05:03:39.634Z"
+    }
+  ],
+  "launchpad_mapping": {
+    "pump-fun": "Pump.fun",
+    "pumpswap": "Pump.fun AMM (PumpSwap)",
+    "raydium-launchlab": "Raydium LaunchLab",
+    "letsbonk-fun": "LetsBonk (Bonk.fun)",
+    "moonshot": "Moonshot",
+    "moonit": "Moonit",
+    "meteora-dbc": "Meteora DBC",
+    "boop-fun": "Boop.fun",
+    "bags-fm": "Bags",
+    "daos-fun": "daos.fun",
+    "heaven": "Heaven",
+    "wavebreak": "Wavebreak",
+    "token-mill": "Token Mill",
+    "printr-v2": "Printr",
+    "clanker-solana": "Clanker",
+    "virtuals-solana": "Virtuals",
+    "zora": "Zora",
+    "stonkfun": "Stonk.fun",
+    "memefun": "Meme.fun",
+    "easya-kickstart": "Kickstart",
+    "*": "Other / non-launchpad DEX"
+  },
+  "rows": [
+    {
+      "launchpad": "ALL (all launchpads)",
+      "cohort": "day30",
+      "n": 199,
+      "alive_1k": 78,
+      "alive_10k": 23,
+      "alive_50k": 8,
+      "survival_10k_pct": 11.6,
+      "median_liquidity_usd": 0.8
+    },
+    {
+      "launchpad": "Other / non-launchpad DEX",
+      "cohort": "day30",
+      "n": 137,
+      "alive_1k": 21,
+      "alive_10k": 20,
+      "alive_50k": 8,
+      "survival_10k_pct": 14.6,
+      "median_liquidity_usd": 0.67
+    },
+    {
+      "launchpad": "Pump.fun",
+      "cohort": "day30",
+      "n": 35,
+      "alive_1k": 32,
+      "alive_10k": 1,
+      "alive_50k": 0,
+      "survival_10k_pct": 2.9,
+      "median_liquidity_usd": 1690.59
+    },
+    {
+      "launchpad": "Pump.fun AMM (PumpSwap)",
+      "cohort": "day30",
+      "n": 26,
+      "alive_1k": 24,
+      "alive_10k": 2,
+      "alive_50k": 0,
+      "survival_10k_pct": 7.7,
+      "median_liquidity_usd": 1814.36
+    },
+    {
+      "launchpad": "Meteora DBC",
+      "cohort": "day30",
+      "n": 1,
+      "alive_1k": 1,
+      "alive_10k": 0,
+      "alive_50k": 0,
+      "survival_10k_pct": 0,
+      "median_liquidity_usd": 2255.01
+    },
+    {
+      "launchpad": "ALL (all launchpads)",
+      "cohort": "day7",
+      "n": 148,
+      "alive_1k": 106,
+      "alive_10k": 4,
+      "alive_50k": 1,
+      "survival_10k_pct": 2.7,
+      "median_liquidity_usd": 1597.46
+    },
+    {
+      "launchpad": "Pump.fun",
+      "cohort": "day7",
+      "n": 130,
+      "alive_1k": 101,
+      "alive_10k": 1,
+      "alive_50k": 0,
+      "survival_10k_pct": 0.8,
+      "median_liquidity_usd": 1598.47
+    },
+    {
+      "launchpad": "Other / non-launchpad DEX",
+      "cohort": "day7",
+      "n": 8,
+      "alive_1k": 1,
+      "alive_10k": 1,
+      "alive_50k": 1,
+      "survival_10k_pct": 12.5,
+      "median_liquidity_usd": 0.5
+    },
+    {
+      "launchpad": "Pump.fun AMM (PumpSwap)",
+      "cohort": "day7",
+      "n": 4,
+      "alive_1k": 2,
+      "alive_10k": 0,
+      "alive_50k": 0,
+      "survival_10k_pct": 0,
+      "median_liquidity_usd": 829.85
+    },
+    {
+      "launchpad": "Meteora DBC",
+      "cohort": "day7",
+      "n": 3,
+      "alive_1k": 0,
+      "alive_10k": 0,
+      "alive_50k": 0,
+      "survival_10k_pct": 0,
+      "median_liquidity_usd": 1.62
+    },
+    {
+      "launchpad": "Raydium LaunchLab",
+      "cohort": "day7",
+      "n": 3,
+      "alive_1k": 2,
+      "alive_10k": 2,
+      "alive_50k": 0,
+      "survival_10k_pct": 66.7,
+      "median_liquidity_usd": 10708.46
+    },
+    {
+      "launchpad": "ALL (all launchpads)",
+      "cohort": "new",
+      "n": 188,
+      "alive_1k": 111,
+      "alive_10k": 18,
+      "alive_50k": 6,
+      "survival_10k_pct": 9.6,
+      "median_liquidity_usd": 1615.92
+    },
+    {
+      "launchpad": "Pump.fun",
+      "cohort": "new",
+      "n": 138,
+      "alive_1k": 74,
+      "alive_10k": 0,
+      "alive_50k": 0,
+      "survival_10k_pct": 0,
+      "median_liquidity_usd": 1255.59
+    },
+    {
+      "launchpad": "LetsBonk (Bonk.fun)",
+      "cohort": "new",
+      "n": 17,
+      "alive_1k": 17,
+      "alive_10k": 0,
+      "alive_50k": 0,
+      "survival_10k_pct": 0,
+      "median_liquidity_usd": 2060.95
+    },
+    {
+      "launchpad": "Other / non-launchpad DEX",
+      "cohort": "new",
+      "n": 16,
+      "alive_1k": 9,
+      "alive_10k": 7,
+      "alive_50k": 5,
+      "survival_10k_pct": 43.8,
+      "median_liquidity_usd": 2086.26
+    },
+    {
+      "launchpad": "Pump.fun AMM (PumpSwap)",
+      "cohort": "new",
+      "n": 11,
+      "alive_1k": 8,
+      "alive_10k": 8,
+      "alive_50k": 1,
+      "survival_10k_pct": 72.7,
+      "median_liquidity_usd": 18906.23
+    },
+    {
+      "launchpad": "Meteora DBC",
+      "cohort": "new",
+      "n": 6,
+      "alive_1k": 3,
+      "alive_10k": 3,
+      "alive_50k": 0,
+      "survival_10k_pct": 50,
+      "median_liquidity_usd": 12384.89
+    }
+  ],
+  "sampling": {
+    "listing_calls": 40,
+    "pools_scanned": 800,
+    "tokens_sampled": {
+      "day30": 199,
+      "day7": 148,
+      "new": 188
+    },
+    "tokens_capped_out": 0,
+    "tokens_resolved": 535,
+    "tokens_unresolved": 0,
+    "token_lookups": 535,
+    "raw_snapshots": 575,
+    "limits": [
+      "Listings are paginated (max 10 pages x 20 pools per listing). On Solana, new_pools pages 1-10 cover only ~5-6 minutes of pool creations, so the \"new\" cohort is a ~200-pool sample of the most recent launches, not every launch in 24h.",
+      "Keyed mode samples cohorts from the megafilter endpoint (networks=solana, sort=pool_created_at_desc) with one pool-age band per cohort (pool_created_hour_min/max around day 1, day 7 and day 30) and cohort windows re-checked client-side from pool_created_at; page caps still apply.",
+      "Best-pool resolution reads page 1 (20 pools) of each token's pool list; a token with more than 20 pools could in theory hide a larger pool on a later page.",
+      "Token lookups capped at MAX_TOKEN_LOOKUPS=1500; unresolved tokens are excluded from n and counted in tokens_unresolved."
+    ]
+  }
+}

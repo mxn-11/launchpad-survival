@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launchpad Survival — How many Solana launchpad tokens keep real liquidity?</title>
+<meta name="description" content="Of every token launched on Solana launchpads, how many still have real liquidity after 7 and 30 days? A reproducible survival dashboard built on Coingecko onchain data.">
+<style>
+  :root {
+    --bg: #0b0e14; --panel: #131824; --panel2: #1a2132; --text: #e8ecf3;
+    --muted: #93a0b4; --accent: #8dc63f; --accent2: #4fc3f7; --warn: #ffb74d;
+    --border: #26304a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--text); line-height: 1.5; }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 24px 16px 64px; }
+  header h1 { font-size: 2rem; margin: 8px 0 4px; }
+  header p.lede { color: var(--muted); font-size: 1.05rem; margin: 0 0 8px; max-width: 46em; }
+  .meta { color: var(--muted); font-size: 0.85rem; }
+  .meta code { color: var(--accent2); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 20px 0; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .card .big { font-size: 2.2rem; font-weight: 700; color: var(--accent); }
+  .card .big.blue { color: var(--accent2); }
+  .card .lbl { font-weight: 600; margin-top: 2px; }
+  .card .sub { color: var(--muted); font-size: 0.85rem; }
+  section { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin: 16px 0; }
+  section h2 { margin: 0 0 6px; font-size: 1.25rem; }
+  section p.note { color: var(--muted); font-size: 0.9rem; margin: 4px 0 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+  tr.all td { font-weight: 700; background: var(--panel2); }
+  .tablewrap { overflow-x: auto; }
+  svg { width: 100%; height: auto; display: block; }
+  .legend { display: flex; gap: 16px; font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
+  ul.limits li { margin-bottom: 6px; }
+  footer { color: var(--muted); font-size: 0.88rem; margin-top: 24px; }
+  footer a, section a { color: var(--accent2); }
+  .err { background: #3a1d1d; border: 1px solid #7a3030; padding: 14px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Launchpad Survival</h1>
+    <p class="lede">Of every token launched on Solana launchpads, how many still have
+      <strong>real liquidity</strong> after 7 and 30 days? Survival = the token's best pool
+      still holds at least <strong>$10,000</strong> in reserve. Every figure shows its
+      sample size (n) and comes from one reproducible snapshot of Coingecko onchain data.</p>
+    <p class="meta" id="snapshot-meta">Loading snapshot…</p>
+  </header>
+
+  <div class="cards" id="headline"></div>
+
+  <section>
+    <h2>Survival by launchpad — 7-day vs 30-day cohort</h2>
+    <p class="note">Share of sampled tokens whose best pool still holds ≥ $10,000 reserve at snapshot time.
+      Launchpads are ordered by 7-day sample size. Small n = treat with care.</p>
+    <div class="legend">
+      <span><span class="swatch" style="background:#8dc63f"></span>7-day cohort</span>
+      <span><span class="swatch" style="background:#4fc3f7"></span>30-day cohort</span>
+    </div>
+    <div id="chart"></div>
+  </section>
+
+  <section>
+    <h2>Cohort comparison (all launchpads)</h2>
+    <p class="note">Three different launch windows sampled at the same snapshot — not one cohort
+      tracked over time. The “new” cohort shows how many launches are alive within their first 24 hours.</p>
+    <div class="tablewrap"><table id="cohort-table"></table></div>
+  </section>
+
+  <section>
+    <h2>Per-launchpad detail</h2>
+    <p class="note">Alive counts at three reserve thresholds ($1k / $10k / $50k) plus the median
+      best-pool liquidity of the cohort. n = tokens successfully resolved in that cell.</p>
+    <div id="detail"></div>
+  </section>
+
+  <section>
+    <h2>Methodology &amp; sampling limits</h2>
+    <div id="method"></div>
+    <h3>Launchpad identification</h3>
+    <p class="note">A token's launchpad is the DEX/program of the pool that placed it in the cohort
+      (its launch-window pool). Mapping used by the pipeline:</p>
+    <div class="tablewrap"><table id="mapping-table"></table></div>
+    <h3>Sampling limits (read before quoting the numbers)</h3>
+    <ul class="limits" id="limits"></ul>
+  </section>
+
+  <footer>
+    <p>Data powered by <a href="https://www.coingecko.com" rel="noopener">Coingecko</a> onchain data
+      (via the Coingecko API / GeckoTerminal). Not financial advice. Rebuild the numbers yourself:
+      the pipeline in this repo regenerates <code>data/survival.json</code> from live API responses.</p>
+  </footer>
+</div>
+
+<script>
+const $ = (sel) => document.querySelector(sel);
+const fmtUSD = (v) => v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US');
+const fmtPct = (alive, n) => n ? (Math.round((alive / n) * 1000) / 10) + '%' : '—';
+
+async function main() {
+  let data;
+  try {
+    const res = await fetch('data/survival.json');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    data = await res.json();
+  } catch (e) {
+    $('#snapshot-meta').innerHTML = '<span class="err">Could not load data/survival.json (' + e.message + '). Run the pipeline first.</span>';
+    return;
+  }
+
+  const when = new Date(data.generated_at);
+  $('#snapshot-meta').innerHTML =
+    'Snapshot: <code>' + when.toUTCString() + '</code> · Source: ' + data.source.provider +
+    ' (' + data.source.mode + ') · Network: Solana · Primary threshold: $10,000 reserve';
+
+  const rows = data.rows;
+  const byCohort = (id) => rows.filter(r => r.cohort === id);
+  const allRow = (id) => rows.find(r => r.cohort === id && r.launchpad.startsWith('ALL'));
+  const cohortMeta = Object.fromEntries(data.cohorts.map(c => [c.id, c]));
+
+  // ---- headline cards
+  const cards = [];
+  const d7 = allRow('day7'), d30 = allRow('day30'), nw = allRow('new');
+  if (d7) cards.push({ big: fmtPct(d7.alive_10k, d7.n), lbl: 'survive 7 days', sub: '≥ $10k liquidity · n = ' + d7.n + ' launches from ' + cohortMeta.day7.window_start.slice(0, 10) });
+  if (d30) cards.push({ big: fmtPct(d30.alive_10k, d30.n), lbl: 'survive 30 days', sub: '≥ $10k liquidity · n = ' + d30.n + ' launches from ' + cohortMeta.day30.window_start.slice(0, 10), blue: true });
+  if (nw) cards.push({ big: fmtPct(nw.alive_10k, nw.n), lbl: 'of new launches are ≥ $10k within 24h', sub: 'n = ' + nw.n + ' most recent launches sampled', blue: true });
+  if (d7) cards.push({ big: fmtUSD(d7.median_liquidity_usd), lbl: 'median liquidity left after 7 days', sub: 'median best-pool reserve across the 7-day cohort' });
+  $('#headline').innerHTML = cards.map(c =>
+    '<div class="card"><div class="big' + (c.blue ? ' blue' : '') + '">' + c.big + '</div>' +
+    '<div class="lbl">' + c.lbl + '</div><div class="sub">' + c.sub + '</div></div>').join('');
+
+  // ---- SVG bar chart: survival @10k by launchpad, day7 vs day30
+  const lpNames = [...new Set(rows.filter(r => !r.launchpad.startsWith('ALL')).map(r => r.launchpad))];
+  const lpData = lpNames.map(name => ({
+    name,
+    d7: byCohort('day7').find(r => r.launchpad === name),
+    d30: byCohort('day30').find(r => r.launchpad === name),
+  })).filter(x => x.d7 || x.d30)
+    .sort((a, b) => ((b.d7?.n || 0) - (a.d7?.n || 0)));
+  const rowH = 44, labelW = 190, chartW = 960, barMaxW = chartW - labelW - 130;
+  const H = Math.max(60, lpData.length * rowH + 10);
+  let svg = '<svg viewBox="0 0 ' + chartW + ' ' + H + '" role="img" aria-label="Survival by launchpad chart">';
+  lpData.forEach((x, i) => {
+    const y = 8 + i * rowH;
+    svg += '<text x="0" y="' + (y + 15) + '" fill="#e8ecf3" font-size="13">' + escapeHtml(x.name) + '</text>';
+    const bar = (row, yy, color) => {
+      if (!row) return '<text x="' + labelW + '" y="' + (yy + 12) + '" fill="#93a0b4" font-size="11">no sample</text>';
+      const pct = row.n ? (row.alive_10k / row.n) * 100 : 0;
+      const w = Math.max(1, (pct / 100) * barMaxW);
+      return '<rect x="' + labelW + '" y="' + yy + '" width="' + w + '" height="13" rx="3" fill="' + color + '"></rect>' +
+        '<text x="' + (labelW + w + 8) + '" y="' + (yy + 12) + '" fill="#e8ecf3" font-size="12">' +
+        (Math.round(pct * 10) / 10) + '% (n=' + row.n + ')</text>';
+    };
+    svg += bar(x.d7, y, '#8dc63f') + bar(x.d30, y + 17, '#4fc3f7');
+  });
+  svg += '</svg>';
+  $('#chart').innerHTML = lpData.length ? svg : '<p class="note">No per-launchpad samples in this snapshot.</p>';
+
+  // ---- cohort comparison table (ALL rows)
+  const ct = ['<tr><th>Cohort</th><th>Launch window (UTC)</th><th>n</th><th>Alive ≥ $1k</th><th>Alive ≥ $10k</th><th>Alive ≥ $50k</th><th>Median liquidity</th></tr>'];
+  for (const c of data.cohorts) {
+    const r = allRow(c.id);
+    if (!r) continue;
+    ct.push('<tr><td>' + c.label + '</td><td>' + c.window_start.slice(0, 10) + ' → ' + c.window_end.slice(0, 10) + '</td>' +
+      '<td>' + r.n + '</td><td>' + r.alive_1k + ' (' + fmtPct(r.alive_1k, r.n) + ')</td>' +
+      '<td>' + r.alive_10k + ' (' + fmtPct(r.alive_10k, r.n) + ')</td>' +
+      '<td>' + r.alive_50k + ' (' + fmtPct(r.alive_50k, r.n) + ')</td>' +
+      '<td>' + fmtUSD(r.median_liquidity_usd) + '</td></tr>');
+  }
+  $('#cohort-table').innerHTML = ct.join('');
+
+  // ---- per-launchpad detail tables, one per cohort
+  let detail = '';
+  for (const c of data.cohorts) {
+    const cr = byCohort(c.id);
+    if (!cr.length) continue;
+    detail += '<h3>' + c.label + ' <span style="color:var(--muted);font-size:0.85rem">(window ' +
+      c.window_start + ' → ' + c.window_end + ')</span></h3><div class="tablewrap"><table>' +
+      '<tr><th>Launchpad</th><th>n</th><th>Alive ≥ $1k</th><th>Alive ≥ $10k</th><th>Survival @ $10k</th><th>Alive ≥ $50k</th><th>Median liquidity</th></tr>';
+    for (const r of cr) {
+      detail += '<tr' + (r.launchpad.startsWith('ALL') ? ' class="all"' : '') + '><td>' + escapeHtml(r.launchpad) + '</td><td>' + r.n + '</td>' +
+        '<td>' + r.alive_1k + '</td><td>' + r.alive_10k + '</td><td>' + fmtPct(r.alive_10k, r.n) + '</td>' +
+        '<td>' + r.alive_50k + '</td><td>' + fmtUSD(r.median_liquidity_usd) + '</td></tr>';
+    }
+    detail += '</table></div>';
+  }
+  $('#detail').innerHTML = detail;
+
+  // ---- methodology
+  $('#method').innerHTML =
+    '<p><strong>Alive:</strong> ' + escapeHtml(data.alive_definition) + '</p>' +
+    '<p><strong>Cohorts:</strong> pools whose <code>pool_created_at</code> falls in each launch window; ' +
+    'each unique base token is counted once, under the launchpad of its launch-window pool. ' +
+    'Current liquidity is measured once, at snapshot time, from the token\'s best pool.</p>' +
+    '<p><strong>Sampling:</strong> ' + data.sampling.pools_scanned.toLocaleString('en-US') + ' pools scanned, ' +
+    data.sampling.tokens_resolved.toLocaleString('en-US') + ' tokens resolved, ' +
+    data.sampling.tokens_unresolved + ' unresolved (excluded from n).</p>';
+
+  const mt = ['<tr><th>DEX / program id</th><th>Launchpad</th></tr>'];
+  for (const [dex, lp] of Object.entries(data.launchpad_mapping)) {
+    mt.push('<tr><td><code>' + escapeHtml(dex) + '</code></td><td>' + escapeHtml(lp) + '</td></tr>');
+  }
+  $('#mapping-table').innerHTML = mt.join('');
+  $('#limits').innerHTML = data.sampling.limits.map(l => '<li>' + escapeHtml(l) + '</li>').join('');
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+main();
+</script>
+</body>
+</html>
