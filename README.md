@@ -10,8 +10,8 @@ cohort compares, with the method and sample sizes printed next to every number.
 Built for the Superteam Earn / Coingecko "Long Tail" hackathon
 (Analytics, Data & Media track).
 
-![Dashboard headline](site/screenshot-headline.png)
-![Survival by launchpad](site/screenshot-chart.png)
+![Dashboard headline](site/Launchpad%20headline.png)
+![Survival by launchpad](site/Launchpad%20chart.png)
 <!-- Screenshots: serve site/ (see below) and capture the headline cards and the chart section. -->
 
 ## Quick start
